@@ -2,10 +2,12 @@ BEGIN:VCARD
 VERSION:3.0
 N:Gochhayat;Jeevan Kumar;;;
 FN:Jeevan Kumar Gochhayat
-ORG:IISER Pune
-TITLE:Computational Neuroscience
+ORG:IISER Pune;Department of Biology
+TITLE:PhD Student, Computational Neuroscience
 ADR;TYPE=WORK:;;;Pune;;;India
 URL:https://zetaone.github.io/Jeevan-Kumar-Gochhayat-Business-Card/
 URL;TYPE=GitHub:https://github.com/ZetaOne
 URL;TYPE=ResearchGate:https://www.researchgate.net/profile/Jeevan-Kumar-Gochhayat
+EMAIL;TYPE=INTERNET:jeevankumar.gochhayat@students.iiserpune.ac.in
+URL;TYPE=ORCID:https://orcid.org/0009-0006-2241-6172
 END:VCARD

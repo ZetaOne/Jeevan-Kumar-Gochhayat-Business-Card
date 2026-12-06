@@ -21,6 +21,7 @@ ASSETS = ROOT / "assets"
 ASSETS.mkdir(exist_ok=True)
 
 GOLD, GOLD_DIM, TILE = "#e2b46a", "#8a6f45", "#131210"
+NAVY, NAVY_DIM = "#0b1153", "#6b2f4a"     # business-card palette (from the Canva design)
 
 
 # ---------------------------------------------------------------- logo
@@ -68,17 +69,21 @@ def make_logo():
     cyc = [tr(p) for p in cycle[::5]]
     tra = [tr(p) for p in transient[::4]]
     dot = tr(cycle[int(period_steps * 0.62)])
-    mark = (f'<path d="{path_d(tra)}" fill="none" stroke="{GOLD_DIM}" stroke-width="1.2" '
-            f'stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="{path_d(cyc, True)}" fill="none" stroke="{GOLD}" stroke-width="2.6" '
-            f'stroke-linejoin="round"/>'
-            f'<circle cx="{dot[0]:.2f}" cy="{dot[1]:.2f}" r="3.6" fill="{GOLD}"/>'
-            f'<circle cx="{dot[0]:.2f}" cy="{dot[1]:.2f}" r="6.2" fill="none" stroke="{GOLD}" '
-            f'stroke-opacity=".35" stroke-width="1"/>')
+    def mark(line, faint, dotc, w=2.6):
+        return (f'<path d="{path_d(tra)}" fill="none" stroke="{faint}" stroke-width="{w * .46:.2f}" '
+                f'stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<path d="{path_d(cyc, True)}" fill="none" stroke="{line}" stroke-width="{w}" '
+                f'stroke-linejoin="round"/>'
+                f'<circle cx="{dot[0]:.2f}" cy="{dot[1]:.2f}" r="3.6" fill="{dotc}"/>'
+                f'<circle cx="{dot[0]:.2f}" cy="{dot[1]:.2f}" r="6.2" fill="none" stroke="{dotc}" '
+                f'stroke-opacity=".45" stroke-width="1"/>')
     head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    (ASSETS / "logo.svg").write_text(
-        f'{head}<title>{CARD["initials"]}</title><rect width="64" height="64" rx="14" fill="{TILE}"/>{mark}</svg>\n')
-    (ASSETS / "logo-mark.svg").write_text(f'{head}<title>{CARD["initials"]}</title>{mark}</svg>\n')
+    t = f'<title>{CARD["initials"]}</title>'
+    gold = mark(GOLD, GOLD_DIM, GOLD)
+    (ASSETS / "logo.svg").write_text(f'{head}{t}<rect width="64" height="64" rx="14" fill="{TILE}"/>{gold}</svg>\n')
+    (ASSETS / "logo-mark.svg").write_text(f'{head}{t}{gold}</svg>\n')
+    # for the business card: navy line on the coral disc, white phase point
+    (ASSETS / "logo-navy.svg").write_text(f'{head}{t}{mark(NAVY, NAVY_DIM, "#ffffff", 3.0)}</svg>\n')
 
 
 # ---------------------------------------------------------------- QR
@@ -101,12 +106,14 @@ def make_vcf():
     c = CARD
     lines = ["BEGIN:VCARD", "VERSION:3.0",
              f"N:{c['family']};{c['given']};;;", f"FN:{c['name']}",
-             f"ORG:{c['org']}", f"TITLE:{c['role']}",
+             f"ORG:{c['org']};{c.get('dept', '')}", f"TITLE:{c['title']}",
              f"ADR;TYPE=WORK:;;;{c['location'].split(',')[0]};;;{c['location'].split(',')[-1].strip()}",
              f"URL:{c['site']}", f"URL;TYPE=GitHub:{c['github']}",
              f"URL;TYPE=ResearchGate:{c['researchgate']}"]
     if c.get("email"):
         lines.append(f"EMAIL;TYPE=INTERNET:{c['email']}")
+    if c.get("orcid"):
+        lines.append(f"URL;TYPE=ORCID:{c['orcid']}")
     lines.append("END:VCARD")
     (ROOT / "jkg.vcf").write_text("\r\n".join(lines) + "\r\n")
 

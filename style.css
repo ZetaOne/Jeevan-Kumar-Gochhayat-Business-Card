@@ -6,7 +6,8 @@
   --text: "Newsreader", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --gut: clamp(12px, 1.6vw, 22px);
-  --cw: min(560px, 84vw);                 /* card width; 85 x 55 mm ratio */
+  --cw: min(620px, 88vw);                 /* card width; 3.5 x 2 in, as the Canva design */
+  --navy: #0b1153; --coral: #fe5b51;
 }
 * { box-sizing: border-box }
 html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; scroll-behavior: smooth }
@@ -50,44 +51,61 @@ header.top { padding: 14px var(--gut) 0 }
 .count { position: absolute; left: 16px; bottom: 12px; margin: 0; color: var(--dim) }
 
 /* the card */
-.card3d { position: relative; width: var(--cw); aspect-ratio: 85 / 55; cursor: grab; outline: none;
+.card3d { position: relative; width: var(--cw); aspect-ratio: 252 / 144; cursor: grab; outline: none;
   transform-style: preserve-3d; --rx: 0deg; --ry: 0deg; --flip: 0deg }
 .card3d.drag { cursor: grabbing }
-.card3d:focus-visible .face { outline: 1px solid var(--gold); outline-offset: 4px }
+.card3d:focus-visible .face { outline: 1px solid var(--coral); outline-offset: 4px }
 .card { position: absolute; inset: 0; transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(calc(var(--flip) + var(--ry)));
   transition: transform .9s cubic-bezier(.2,.7,.2,1) }
 .card3d.drag .card, .card3d.tilting .card { transition: transform .12s linear }
 .card3d.instant .card { transition: none }
-.face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background: linear-gradient(135deg, var(--card2), var(--card) 60%);
-  border: 1px solid #2a2722; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(226,180,106,.06) inset;
-  padding: calc(var(--cw) * .06); overflow: hidden; container-type: inline-size }
+/* card faces: layout cloned from the Canva design, in its own units.
+   1 template point = var(--p) = 1/252 of the card width, so it scales exactly. */
+.face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--navy); color: #fff; font-family: "Poppins", system-ui, sans-serif;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.85); overflow: hidden; container-type: inline-size; --p: calc(100cqw / 252) }
 .face::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,240,210,.09), transparent 45%) }
+  background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.10), transparent 45%) }
 .back { transform: rotateY(180deg) }
+.face > * { position: absolute; margin: 0 }
+.face a { color: inherit; text-decoration: none }
+.face a:hover { text-decoration: underline; text-decoration-color: var(--coral); text-underline-offset: .18em }
 
-.front .mark { position: absolute; right: 5cqw; top: 6cqw; width: 26cqw; height: auto; opacity: .95 }
-.who { position: absolute; left: 6cqw; top: 9cqw; right: 34cqw }
-.name { font: 400 9.4cqw/0.98 var(--serif); margin: 0 0 3.2cqw; color: var(--hi); letter-spacing: -.01em }
-.role { margin: 0 0 1.4cqw; color: var(--gold); font-size: max(2.3cqw, 8.5px) }
-.org { margin: 0; font: italic 400 3.1cqw/1.3 var(--text); color: var(--fg) }
-.ff { position: absolute; left: 6cqw; right: 6cqw; bottom: 4.6cqw; display: flex; justify-content: space-between; gap: 2cqw;
-  border-top: 1px solid var(--rule); padding-top: 2.4cqw; font-size: 1.9cqw; color: var(--dim) }
-.flipme { color: var(--gold); white-space: nowrap }
-@container (max-width: 440px) { .ff { font-size: 8px } .ff span:first-child { display: none } .ff { justify-content: flex-end } .ln .k { font-size: 7.5px } .links .lbl { font-size: 7.5px } .qr span { font-size: 7px } }
+.disc { left: calc(27 * var(--p)); top: calc(23 * var(--p)); width: calc(99 * var(--p)); height: calc(99 * var(--p));
+  border-radius: 50%; background: var(--coral) }
+.disc img { position: absolute; left: calc(7 * var(--p)); top: calc(11 * var(--p)); width: calc(76 * var(--p)); height: auto }
+.bar { left: calc(109 * var(--p)); top: calc(30 * var(--p)); width: calc(18 * var(--p)); height: calc(84 * var(--p));
+  border-radius: calc(9 * var(--p)); background: #fff; color: var(--navy) }
+.ic { position: absolute; left: calc(4.5 * var(--p)); width: calc(9 * var(--p)); height: calc(9 * var(--p)); border-radius: 50%;
+  background: var(--navy); color: #fff; padding: calc(1 * var(--p)) }
+.ic svg { display: block; width: 100%; height: 100% }
+.ic.big { left: calc(2.5 * var(--p)); top: calc(7.5 * var(--p)); width: calc(13 * var(--p)); height: calc(13 * var(--p));
+  background: none; color: var(--navy); padding: 0 }
+.ic.r1 { top: calc(42.5 * var(--p)) } .ic.r2 { top: calc(55.5 * var(--p)) } .ic.r3 { top: calc(68.5 * var(--p)) }
+.rule { left: calc(117 * var(--p)); top: calc(59 * var(--p)); width: calc(114 * var(--p)); height: calc(5 * var(--p)) }
+.rule::before { content: ""; position: absolute; left: 0; top: 0; width: calc(5 * var(--p)); height: calc(5 * var(--p)); border-radius: 50%; background: var(--coral) }
+.rule::after { content: ""; position: absolute; left: calc(3 * var(--p)); right: 0; top: calc(1.95 * var(--p)); height: calc(1.1 * var(--p)); background: var(--coral) }
+.name { left: calc(134 * var(--p)); top: calc(16 * var(--p)); font: 700 calc(11.2 * var(--p))/1.08 "Poppins", sans-serif; color: #fff; letter-spacing: .005em }
+.role { left: calc(134 * var(--p)); top: calc(43.5 * var(--p)); font: 600 calc(6.2 * var(--p))/1 "Poppins", sans-serif; color: var(--coral) }
+.row { left: calc(134 * var(--p)); font: 400 calc(5 * var(--p))/calc(6 * var(--p)) "Poppins", sans-serif; white-space: nowrap }
+.row.r1 { top: calc(74 * var(--p)); font-size: calc(4.05 * var(--p)); letter-spacing: -.01em }
+.row.r2 { top: calc(87 * var(--p)) } .row.r3 { top: calc(100 * var(--p)) }
 
-.back { display: grid; grid-template-columns: 1fr auto; gap: 5cqw; align-items: center }
-.links { display: flex; flex-direction: column; gap: 2.3cqw }
-.links .lbl { font-size: 2cqw; margin: 0 0 1cqw }
-.ln { display: grid; grid-template-columns: 22cqw 1fr; align-items: baseline; text-decoration: none;
-  border-bottom: 1px solid var(--rule); padding-bottom: 1.6cqw }
-.ln .k { font-size: 2cqw; color: var(--gold) }
-.ln .v { font: 400 3.3cqw/1.2 var(--text); color: var(--fg); transition: color .25s }
-.ln:hover .v { color: var(--hi) }
-.qr { display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; text-decoration: none; color: var(--dim) }
-.qr img { width: 25cqw; height: 25cqw; padding: 2cqw; background: var(--fg); border-radius: 1.6cqw }
-.qr span { font-size: 1.8cqw }
+.arc { left: calc(214 * var(--p)); top: calc(110 * var(--p)); width: calc(100 * var(--p)); height: calc(100 * var(--p)); border-radius: 50%; background: var(--coral) }
+.qr { left: calc(22 * var(--p)); top: calc(26 * var(--p)); width: calc(72 * var(--p)); height: calc(72 * var(--p));
+  padding: calc(6 * var(--p)); background: #fff; border-radius: calc(8 * var(--p)) }
+.qr img { display: block; width: 100%; height: 100% }
+.qrcap { left: calc(22 * var(--p)); top: calc(103 * var(--p)); width: calc(72 * var(--p)); text-align: center;
+  font: 600 calc(4.6 * var(--p))/1 "Poppins", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--coral) }
+.find { left: calc(112 * var(--p)); top: calc(22 * var(--p)); font: 700 calc(10 * var(--p))/1 "Poppins", sans-serif }
+.back .rule { left: calc(108 * var(--p)); top: calc(36 * var(--p)); width: calc(124 * var(--p)) }
+.ln { left: calc(112 * var(--p)); display: flex; align-items: center; gap: calc(5 * var(--p)) }
+.ln.l1 { top: calc(47 * var(--p)) } .ln.l2 { top: calc(63 * var(--p)) } .ln.l3 { top: calc(79 * var(--p)) } .ln.l4 { top: calc(95 * var(--p)) }
+.tag { flex: none; width: calc(12 * var(--p)); height: calc(12 * var(--p)); border-radius: 50%; background: #fff; color: var(--navy);
+  display: grid; place-items: center; font: 700 calc(4.8 * var(--p))/1 "Poppins", sans-serif }
+.ln > span:last-child { font: 400 calc(5 * var(--p))/1.25 "Poppins", sans-serif; white-space: nowrap }
+.ln b { display: block; font-weight: 600; color: var(--coral); font-size: calc(5.2 * var(--p)) }
 
 /* pills */
 .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 16px 0 8px }
@@ -153,17 +171,14 @@ header.top { padding: 14px var(--gut) 0 }
 }
 
 /* print: the two faces as an 85 x 55 mm card, links stay clickable in a PDF */
-@page { size: 85mm 55mm; margin: 0 }
+@page { size: 3.5in 2in; margin: 0 }
 @media print {
-  html, body { background: #131210 }
-  header.top, .ticker, .acts, .shelf-wrap, .about, .foot, .toast, .flow, .shade, .count, .flipme { display: none !important }
+  html, body { background: var(--navy) }
+  header.top, .ticker, .acts, .shelf-wrap, .about, .foot, .toast, .flow, .shade, .count { display: none !important }
   .stage-wrap { padding: 0 } .stage { display: block; height: auto; min-height: 0; background: none; perspective: none; border-radius: 0; overflow: visible }
-  .card3d { --cw: 85mm; width: 85mm; height: 55mm; aspect-ratio: auto; transform: none }
+  .card3d { width: 3.5in; height: 2in; aspect-ratio: auto; transform: none }
   .card { position: static; transform: none !important; transition: none }
-  .face { position: relative; width: 85mm; height: 55mm; transform: none; backface-visibility: visible; border-radius: 0; border: 0; box-shadow: none;
+  .face { position: relative; width: 3.5in; height: 2in; transform: none; backface-visibility: visible; border-radius: 0; box-shadow: none;
     break-after: page; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact }
   .face::after { display: none }
-  .ff { justify-content: center; font-size: 6.2pt !important }
-  .ff span:first-child { display: inline !important }
-  .ln .k, .links .lbl { font-size: 6pt !important } .qr span { font-size: 5.5pt !important }
 }
