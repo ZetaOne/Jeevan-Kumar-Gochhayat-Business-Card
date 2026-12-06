@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeevan Kumar Gochhayat · Card</title>
+<meta name="description" content="Jeevan Kumar Gochhayat: computational neuroscience, nonlinear dynamics, IISER Pune.">
+<meta property="og:title" content="Jeevan Kumar Gochhayat">
+<meta property="og:description" content="Computational neuroscience · nonlinear dynamics · IISER Pune">
+<meta property="og:image" content="https://zetaone.github.io/Jeevan-Kumar-Gochhayat-Business-Card/assets/icon-192.png">
+<meta name="theme-color" content="#0b0b0a">
+<link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar">
+    <a class="word" href="./">JKG <b>·</b> CARD</a>
+    <nav class="topnav mono">
+      <a href="#card" data-key="c">[ C ]ard</a>
+      <a href="#work" data-key="w">[ W ]ork</a>
+      <a href="#about" data-key="a">[ A ]bout</a>
+      <a href="https://github.com/ZetaOne" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+  <div class="sub mono">
+    <span>[ Computational neuroscience · IISER Pune ]</span>
+    <span class="keys">[← →] flip the card · drag to turn it</span>
+  </div>
+</header>
+
+<div class="ticker" aria-label="Research interests">
+  <div class="track">
+    <a class="tk" href="#w-isochrons">Isochrons<sup>phase</sup></a>
+    <a class="tk" href="#w-wilson-cowan">Wilson–Cowan<sup>populations</sup></a>
+    <a class="tk" href="#w-xpp-web">XPPAUT<sup>tools</sup></a>
+    <a class="tk" href="#w-statmech">Statistical mechanics<sup>networks</sup></a>
+    <a class="tk" href="#w-pyauto">Bifurcations<sup>AUTO</sup></a>
+    <a class="tk" href="#w-isochrons">Limit cycles<sup>dynamics</sup></a>
+  </div>
+</div>
+
+<main>
+<section id="card" class="stage-wrap" aria-label="Business card">
+  <div class="stage">
+    <canvas class="flow" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+
+    <div class="card3d" tabindex="0" role="button" aria-pressed="false"
+         aria-label="Business card. Press Enter or F to flip.">
+      <div class="card">
+        <!-- FRONT -->
+        <article class="face front">
+          <img class="mark" src="./assets/logo-mark.svg" alt="" draggable="false">
+          <div class="who">
+            <h1 class="name">Jeevan Kumar<br>Gochhayat</h1>
+            <p class="role mono">Computational Neuroscience</p>
+            <p class="org">IISER Pune · Pune, India</p>
+          </div>
+          <footer class="ff mono">
+            <span>Nonlinear dynamics · phase · populations of neurons</span>
+            <span class="flipme">[ flip ↻ ]</span>
+          </footer>
+        </article>
+
+        <!-- BACK -->
+        <article class="face back">
+          <div class="links">
+            <p class="lbl">[ Find me ]</p>
+            <a class="ln" href="https://github.com/ZetaOne" target="_blank" rel="noopener">
+              <span class="k mono">GitHub</span><span class="v">github.com/ZetaOne</span></a>
+            <a class="ln" href="https://www.researchgate.net/profile/Jeevan-Kumar-Gochhayat" target="_blank" rel="noopener">
+              <span class="k mono">ResearchGate</span><span class="v">Jeevan-Kumar-Gochhayat</span></a>
+            <a class="ln" href="https://zetaone.github.io/NLD-Computational-Neuroscience/" target="_blank" rel="noopener">
+              <span class="k mono">Books</span><span class="v">NLD · Computational Neuroscience</span></a>
+            <!-- EMAIL: fill in from the CV, then uncomment
+            <a class="ln" href="mailto:you@example.org">
+              <span class="k mono">Email</span><span class="v">you@example.org</span></a>
+            -->
+          </div>
+          <a class="qr" href="https://zetaone.github.io/Jeevan-Kumar-Gochhayat-Business-Card/" aria-label="QR code: this page">
+            <img src="./assets/qr.svg" alt="QR code linking to this page" draggable="false">
+            <span class="mono">scan · save</span>
+          </a>
+        </article>
+      </div>
+    </div>
+
+    <p class="count mono" aria-live="polite">front</p>
+  </div>
+
+  <div class="acts">
+    <a class="pill read-pulse" href="./jkg.vcf" download="Jeevan-Kumar-Gochhayat.vcf">+ Save contact +</a>
+    <button class="pill" data-act="flip">+ Flip card +</button>
+    <button class="pill" data-act="share">+ Share link +</button>
+    <a class="pill" href="./assets/jkg-card.pdf" download>+ Print-ready card (PDF) +</a>
+  </div>
+</section>
+
+<section id="work" class="shelf-wrap">
+  <div class="rowhead mono"><span>[ Work ]</span><span class="dim">point at a spine to take it out · tap again to open</span></div>
+  <div class="shelf">
+    <a class="sb" id="w-xpp-web" href="https://zetaone.github.io/XPPAUT-Web/" target="_blank" rel="noopener"
+       style="--cloth:#1e2c3e;--ink:#dcbc6c;--tint:#121922">
+      <span class="st">XPPAUT-Web</span>
+      <span class="blurb"><b>XPPAUT-Web</b>XPPAUT in its original flavour, compiled to WebAssembly: phase planes and bifurcations in any browser.<i class="mono">C · WebAssembly</i></span>
+    </a>
+    <a class="sb" id="w-pyauto" href="https://zetaone.github.io/pyauto-xpp/" target="_blank" rel="noopener"
+       style="--cloth:#33402a;--ink:#e2a75f;--tint:#1b2016">
+      <span class="st">pyauto-xpp</span>
+      <span class="blurb"><b>pyauto-xpp</b>XPPAUT 8.2 and its AUTO continuation as a Python module, <code>import pyxpp</code>, with tutorials.<i class="mono">Python · AUTO</i></span>
+    </a>
+    <a class="sb" id="w-wilson-cowan" href="https://zetaone.github.io/NLD-Computational-Neuroscience/book/wilson-cowan/" target="_blank" rel="noopener"
+       style="--cloth:#3a2a24;--ink:#e6b07a;--tint:#1c1512">
+      <span class="st">Wilson–Cowan</span>
+      <span class="blurb"><b>Wilson–Cowan</b>A book on populations of neurons, from the 1972 equations to what lies beyond them.<i class="mono">Book · notebook</i></span>
+    </a>
+    <a class="sb" id="w-isochrons" href="https://zetaone.github.io/NLD-Computational-Neuroscience/book/isochrons/" target="_blank" rel="noopener"
+       style="--cloth:#24343a;--ink:#d8c27a;--tint:#111a1d">
+      <span class="st">Isochrons</span>
+      <span class="blurb"><b>Isochrons</b>Where phase lives: flows, limit cycles, Floquet theory and phase response curves.<i class="mono">Book · notebook</i></span>
+    </a>
+    <a class="sb" id="w-statmech" href="https://zetaone.github.io/NLD-Computational-Neuroscience/book/statmech/" target="_blank" rel="noopener"
+       style="--cloth:#2b2338;--ink:#e6bd8e;--tint:#17131e">
+      <span class="st">Statistical Mechanics</span>
+      <span class="blurb"><b>Statistical Mechanics of Neuronal Dynamics</b>Ensembles, master equations, mean fields and criticality in networks of neurons.<i class="mono">Book</i></span>
+    </a>
+    <a class="sb" id="w-papergnome" href="https://github.com/ZetaOne/PaperGnome" target="_blank" rel="noopener"
+       style="--cloth:#3b3424;--ink:#e9cf8f;--tint:#1d1a12">
+      <span class="st">PaperGnome</span>
+      <span class="blurb"><b>PaperGnome</b>A local-first organiser for papers and books: PDF, EPUB, MOBI, DjVu, FB2.<i class="mono">Rust</i></span>
+    </a>
+  </div>
+  <div class="rowfoot mono"><a href="https://github.com/ZetaOne?tab=repositories" target="_blank" rel="noopener">[ All repositories ↗ ]</a><span class="dim">[ 6 shown ]</span></div>
+</section>
+
+<section id="about" class="about">
+  <p class="lbl">[ About ]</p>
+  <p class="lede">I work on <em>nonlinear dynamics in neuroscience</em>: how rhythms arise, how phase is
+    organised around a limit cycle, and how populations of neurons can be described by a few equations.
+    I build tools so these models can be explored by anyone: XPPAUT in the browser, XPPAUT and AUTO
+    from Python, and guided books that compute their way through the papers.</p>
+  <p class="dim small">The mark is a van der Pol trajectory spiralling onto its limit cycle; the dot is the phase point.</p>
+  <div class="linkrow mono">
+    <a href="https://github.com/ZetaOne" target="_blank" rel="noopener">+ GitHub +</a>
+    <a href="https://www.researchgate.net/profile/Jeevan-Kumar-Gochhayat" target="_blank" rel="noopener">+ ResearchGate +</a>
+    <a href="https://zetaone.github.io/NLD-Computational-Neuroscience/" target="_blank" rel="noopener">+ Books +</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot mono">
+  <span>Made by JKG + Claude</span>
+  <a href="https://github.com/ZetaOne/Jeevan-Kumar-Gochhayat-Business-Card" target="_blank" rel="noopener">Source of this site</a>
+</footer>
+
+<div class="toast mono" role="status" aria-live="polite"></div>
+</body>
+</html>
