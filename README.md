@@ -17,7 +17,7 @@ Page style: Instrument Serif / Newsreader / JetBrains Mono, dark paper, gold ink
 - **Odour plumes** behind the card: puffs released intermittently from two sources, carried by the wind, meandering and
   spreading downstream. Moving the pointer over the stage releases puffs of your own.
 - **Work**: a hand of four repository cards (PaperGnome, XPPAUT-Web, pyauto-xpp, Over-The-Leaf) that tilt and shine;
-  each opens its GitHub repository.
+  each opens the project's website (PaperGnome, which has none, opens its repository).
 - **Ticker** of research interests in olfaction.
 - Keyboard: `C` card · `W` work · `A` about. Respects *reduce motion*. No build step, no frameworks.
 
