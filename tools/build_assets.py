@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the site's assets from tools/card.json.
 
-  assets/logo.svg      the mark: a van der Pol trajectory spiralling onto its
-                       limit cycle, with the phase point on the cycle
+  assets/logo.svg      the mark: an insect antennal lobe whose glomeruli carry
+                       the combinatorial code of an odour mixture
   assets/logo-mark.svg the same mark without the tile (for the card itself)
   assets/qr.svg        QR code of the site URL (pure vector)
   assets/icon-192.png  touch icon
@@ -21,69 +21,73 @@ ASSETS = ROOT / "assets"
 ASSETS.mkdir(exist_ok=True)
 
 GOLD, GOLD_DIM, TILE = "#e2b46a", "#8a6f45", "#131210"
-NAVY, NAVY_DIM = "#0b1153", "#6b2f4a"     # business-card palette (from the Canva design)
+NAVY = "#0b1153"     # business-card palette (from the Canva design)
 
 
 # ---------------------------------------------------------------- logo
-def vdp(mu=0.55, x=0.04, y=0.0, dt=0.01, steps=3600):
-    """van der Pol oscillator, RK4. Returns the trajectory as a list of (x, y)."""
-    f = lambda x, y: (y, mu * (1 - x * x) * y - x)
-    pts = [(x, y)]
-    for _ in range(steps):
-        k1 = f(x, y)
-        k2 = f(x + dt / 2 * k1[0], y + dt / 2 * k1[1])
-        k3 = f(x + dt / 2 * k2[0], y + dt / 2 * k2[1])
-        k4 = f(x + dt * k3[0], y + dt * k3[1])
-        x += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
-        y += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
-        pts.append((x, y))
-    return pts
+# An insect antennal lobe: glomeruli packed in the lobe, the filled ones are
+# the combinatorial code of an odour mixture (the brightest three: the
+# strongest responses). The antenna enters from the top left, with a few
+# odour molecules drifting at its tip.
+import random
 
 
-def path_d(pts, close=False):
-    d = "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in pts)
-    return d + (" Z" if close else "")
+def glomeruli(cx=36.5, cy=36.5, R=21.0, r=2.75, gap=6.15, seed=26):
+    rnd = random.Random(seed)
+    cells = []
+    rows = int(R / (gap * 0.866)) + 1
+    for j in range(-rows, rows + 1):
+        y = cy + j * gap * 0.866
+        off = gap / 2 if j % 2 else 0
+        for i in range(-6, 7):
+            x = cx + i * gap + off
+            if math.hypot((x - cx) * 0.96, (y - cy) * 1.04) <= R - r:
+                cells.append([x, y, r * rnd.uniform(0.86, 1.08), 0])
+    # the odour code: ~1/3 active, three of them strongest
+    for c in rnd.sample(cells, len(cells) // 3):
+        c[3] = 1
+    for c in rnd.sample([c for c in cells if c[3]], 3):
+        c[3] = 2
+    return cells
+
+
+def antenna():
+    """Beads along a curve from the lobe out to the top-left corner."""
+    beads = []
+    p0, p1, p2 = (19.0, 22.0), (13.0, 9.0), (4.0, 5.5)
+    n = 8
+    for k in range(n):
+        t = k / (n - 1)
+        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
+        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
+        beads.append((x, y, 2.5 - 1.3 * t))
+    return beads
 
 
 def make_logo():
-    traj = vdp()
-    # the limit cycle: last full period of the trajectory (T ~ 6.5 for mu=0.55)
-    period_steps = 650
-    cycle = traj[-period_steps:]
-    transient = traj[:-period_steps]
-    a = math.radians(-32)              # tilt for a livelier mark
+    cells, beads = glomeruli(), antenna()
+    odour = [(12.5, 3.2, .9), (17.5, 5.0, .7), (20.5, 2.2, .55), (9.0, 15.5, .6)]
 
-    def rot(p):                        # rotate, flip y (SVG y points down)
-        x, y = p[0], -p[1]
-        return (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
+    def mark(line, faint, hot, faint_op=.5):
+        out = [f'<ellipse cx="36.5" cy="36.5" rx="23.6" ry="22.8" fill="none" stroke="{line}" '
+               f'stroke-width="1.5"/>']
+        for x, y, rr, st in cells:
+            if st == 0:
+                out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rr:.2f}" fill="none" stroke="{faint}" '
+                           f'stroke-opacity="{faint_op}" stroke-width=".75"/>')
+            else:
+                out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rr:.2f}" fill="{line if st == 1 else hot}"/>')
+        out += [f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rr:.2f}" fill="{line}"/>' for x, y, rr in beads]
+        out += [f'<circle cx="{x}" cy="{y}" r="{rr}" fill="{hot}"/>' for x, y, rr in odour]
+        return '<g transform="translate(5.2 5.6) scale(.84)">' + "".join(out) + "</g>"
 
-    rc = [rot(p) for p in cycle]
-    xs, ys = [p[0] for p in rc], [p[1] for p in rc]
-    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-    S = 42 / max(max(xs) - min(xs), max(ys) - min(ys))   # cycle spans 42 of 64
-
-    def tr(p):
-        x, y = rot(p)
-        return (32 + (x - cx) * S, 32 + (y - cy) * S)
-
-    cyc = [tr(p) for p in cycle[::5]]
-    tra = [tr(p) for p in transient[::4]]
-    dot = tr(cycle[int(period_steps * 0.62)])
-    def mark(line, faint, dotc, w=2.6):
-        return (f'<path d="{path_d(tra)}" fill="none" stroke="{faint}" stroke-width="{w * .46:.2f}" '
-                f'stroke-linecap="round" stroke-linejoin="round"/>'
-                f'<path d="{path_d(cyc, True)}" fill="none" stroke="{line}" stroke-width="{w}" '
-                f'stroke-linejoin="round"/>'
-                f'<circle cx="{dot[0]:.2f}" cy="{dot[1]:.2f}" r="3.6" fill="{dotc}"/>'
-                f'<circle cx="{dot[0]:.2f}" cy="{dot[1]:.2f}" r="6.2" fill="none" stroke="{dotc}" '
-                f'stroke-opacity=".45" stroke-width="1"/>')
     head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    t = f'<title>{CARD["initials"]}</title>'
-    gold = mark(GOLD, GOLD_DIM, GOLD)
+    t = f'<title>{CARD["initials"]}: an antennal lobe encoding an odour mixture</title>'
+    gold = mark(GOLD, GOLD_DIM, "#fff2d8", .75)
     (ASSETS / "logo.svg").write_text(f'{head}{t}<rect width="64" height="64" rx="14" fill="{TILE}"/>{gold}</svg>\n')
     (ASSETS / "logo-mark.svg").write_text(f'{head}{t}{gold}</svg>\n')
-    # for the business card: navy line on the coral disc, white phase point
-    (ASSETS / "logo-navy.svg").write_text(f'{head}{t}{mark(NAVY, NAVY_DIM, "#ffffff", 3.0)}</svg>\n')
+    # for the business card: navy on the coral disc, white = strongest glomeruli
+    (ASSETS / "logo-navy.svg").write_text(f'{head}{t}{mark(NAVY, NAVY, "#ffffff", .38)}</svg>\n')
 
 
 # ---------------------------------------------------------------- QR

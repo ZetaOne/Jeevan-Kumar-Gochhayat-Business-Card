@@ -33,43 +33,65 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---------- flow field: particles following the van der Pol oscillator */
+  /* ---------- odour plumes: puffs released intermittently from a source, carried
+     by the wind, meandering and spreading as they go (as an insect meets them).
+     Moving the pointer over the stage releases puffs of your own. */
   const cv = $('.flow');
   if (cv) {
     const ctx = cv.getContext('2d');
-    const MU = 0.55, N = 260;
-    let W, H, S, P = [];
-    const seed = () => ({ x: (Math.random() - .5) * 6, y: (Math.random() - .5) * 6, age: Math.random() * 400 | 0 });
+    const MAX = 1400;
+    const SRC = [{ x: 0.03, y: 0.15, on: true, flip: 0 }, { x: 0.03, y: 0.85, on: false, flip: 0 }];   // two odour sources
+    let W, H, D, t = 0, P = [];
     const resize = () => {
-      const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      cv.width = r.width * d; cv.height = r.height * d; W = cv.width; H = cv.height;
-      S = Math.min(W, H) / 7.2;
-      ctx.fillStyle = '#0b0b0a'; ctx.fillRect(0, 0, W, H);
+      const r = cv.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2);
+      cv.width = r.width * D; cv.height = r.height * D; W = cv.width; H = cv.height;
     };
     resize(); addEventListener('resize', resize);
-    P = Array.from({ length: N }, seed);
-    const toPx = p => [W / 2 + p.x * S, H / 2 - p.y * S * 0.82];
-    const step = (n) => {
-      ctx.fillStyle = 'rgba(11,11,10,0.075)'; ctx.fillRect(0, 0, W, H);
-      ctx.lineWidth = Math.max(1, W / 1400); ctx.strokeStyle = 'rgba(226,180,106,0.55)';
-      ctx.beginPath();
-      for (const p of P) {
-        const [x0, y0] = toPx(p);
-        for (let k = 0; k < n; k++) {                 // Euler is fine for a picture
-          const dx = p.y, dy = MU * (1 - p.x * p.x) * p.y - p.x, h = 0.012;
-          p.x += h * dx; p.y += h * dy;
-        }
-        const [x1, y1] = toPx(p);
-        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-        if (++p.age > 520 || Math.abs(p.x) > 6 || Math.abs(p.y) > 6) Object.assign(p, seed(), { age: 0 });
-      }
-      ctx.stroke();
+    const puff = (x, y, hue = 0, vx = 0, vy = 0) => {
+      if (P.length < MAX) P.push({ x, y, vx, vy, age: 0, life: 260 + Math.random() * 260, r0: 0.6 + Math.random() * 1.2, hue });
     };
-    if (still) { for (let i = 0; i < 200; i++) step(1); }
+    const step = () => {
+      t += 1;
+      // intermittent source: on/off bursts make the plume patchy, like real odour filaments
+      for (const s of SRC) {
+        if (--s.flip <= 0) { s.on = !s.on; s.flip = s.on ? 20 + Math.random() * 50 : 10 + Math.random() * 40; }
+        if (s.on) for (let k = 0; k < 3; k++) puff(s.x, s.y + (Math.random() - .5) * 0.01);
+      }
+      const gust = 1 + 0.25 * Math.sin(t * 0.011);
+      for (const p of P) {
+        const ph = p.y < .5 ? 0 : 2.1;                    // the two plumes meander out of step
+        const meander = 0.0022 * Math.sin(4.2 * p.x - 0.017 * t + ph) + 0.0011 * Math.sin(11 * p.x + 0.031 * t + 1.3 + ph);
+        p.vx = p.vx * 0.94 + 0.06 * 0.0024 * gust;
+        p.vy = p.vy * 0.94 + 0.06 * meander;
+        p.x += p.vx + (Math.random() - .5) * 0.0009;      // turbulent diffusion
+        p.y += p.vy + (Math.random() - .5) * (0.0016 + 0.0042 * p.x);   // spreads downstream
+        p.age++;
+      }
+      P = P.filter(p => p.age < p.life && p.x < 1.08 && p.y > -0.1 && p.y < 1.1);
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of P) {
+        const f = p.age / p.life, r = (p.r0 + 34 * f) * D * (W / 1400 + .4);
+        const a = 0.15 * Math.sin(Math.PI * Math.min(1, f * 1.6 + .05)) * (1 - f);
+        ctx.fillStyle = p.hue ? `rgba(254,91,81,${a * 1.3})` : `rgba(226,180,106,${a})`;
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, r, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    const stage = $('.stage');
+    stage.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      for (let k = 0; k < 2; k++) puff(x, y, 1, (Math.random() - .5) * 0.002, (Math.random() - .5) * 0.002);
+    });
+    if (still) { for (let i = 0; i < 420; i++) step(); draw(); }
     else {
       let vis = true;
       new IntersectionObserver(e => vis = e[0].isIntersecting).observe(cv);
-      const loop = () => { if (vis && !document.hidden) step(1); requestAnimationFrame(loop); };
+      for (let i = 0; i < 300; i++) step();               // start with a plume already in the air
+      const loop = () => { if (vis && !document.hidden) { step(); draw(); } requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
   }
@@ -150,26 +172,25 @@
     }
   }));
 
-  /* ---------- shelf: on touch, first tap takes the book out, second opens it */
-  const touch = matchMedia('(hover: none)').matches;
-  const shelf = $('.shelf');
-  if (!touch && shelf && shelf.firstElementChild) {   // one book out by default on desktop
-    shelf.firstElementChild.classList.add('open');
-    shelf.addEventListener('pointerenter', () => $$('.sb.open').forEach(o => o.classList.remove('open')), { once: true });
-  }
-  $$('.sb').forEach(sb => sb.addEventListener('click', e => {
-    if (!touch || sb.classList.contains('open')) return;
-    e.preventDefault();
-    $$('.sb.open').forEach(o => o.classList.remove('open'));
-    sb.classList.add('open');
-  }));
+  /* ---------- repository cards: tilt and shine follow the pointer */
+  $$('.rc').forEach(rc => {
+    rc.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || still) return;
+      const r = rc.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      rc.classList.add('tilting');
+      rc.style.setProperty('--gx', `${px * 100}%`); rc.style.setProperty('--gy', `${py * 100}%`);
+      rc.style.setProperty('--ty', `${(px - .5) * 16}deg`); rc.style.setProperty('--tx', `${-(py - .5) * 12}deg`);
+    });
+    rc.addEventListener('pointerleave', () => {
+      rc.classList.remove('tilting');
+      rc.style.setProperty('--ty', '0deg'); rc.style.setProperty('--tx', '0deg');
+    });
+  });
 
-  /* ---------- ticker links highlight the matching spine */
+  /* ---------- ticker links to a repository card: bring that card up for a moment */
   $$('.tk').forEach(t => t.addEventListener('click', () => {
-    const sb = $(t.getAttribute('href'));
-    if (!sb) return;
-    $$('.sb.open').forEach(o => o.classList.remove('open'));
-    setTimeout(() => sb.classList.add('open'), still ? 0 : 500);
-    setTimeout(() => sb.classList.remove('open'), 4500);
+    const rc = $(t.getAttribute('href'));
+    if (!rc || !rc.classList.contains('rc')) return;
+    setTimeout(() => rc.focus({ preventScroll: true }), still ? 0 : 600);
   }));
 })();
